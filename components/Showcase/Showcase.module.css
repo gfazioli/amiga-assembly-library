@@ -206,6 +206,9 @@
   }
 }
 
+/* The `<noscript>` style in Showcase.tsx relies on the data-showcase-* attributes of the controls,
+   the slides and each slide: keep them in step with it. */
+
 /* ---- The slides: both in one grid cell, so the cell is as tall as the taller one ---- */
 
 .slides {
@@ -264,6 +267,6 @@
 @media (prefers-reduced-motion: no-preference) {
   /* The timer, drawn: eighteen hard steps, one every half second at 9 s */
   [data-counting] .pick[aria-current='true']::after {
-    animation: sc-count 9s steps(18, end) both;
+    animation: sc-count var(--dwell) steps(18, end) both;
   }
 }

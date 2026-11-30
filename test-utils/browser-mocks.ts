@@ -2,11 +2,12 @@ import { act } from '@testing-library/react';
 
 /**
  * jsdom has no reduced-motion preference and an IntersectionObserver that never reports: these
- * make both something a test sets. Call `mockBrowser` in `beforeEach`.
+ * make both something a test sets. Call `mockMotion` and `mockIntersectionObserver` in
+ * `beforeEach`.
  */
 export function mockMotion(motion: boolean) {
   (window.matchMedia as jest.Mock).mockImplementation((query: string) => ({
-    matches: motion && query.includes('no-preference'),
+    matches: query.includes('no-preference') ? motion : !motion,
     media: query,
     onchange: null,
     addListener: jest.fn(),

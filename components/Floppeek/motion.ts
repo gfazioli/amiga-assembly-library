@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useReducedMotion } from '@mantine/hooks';
 
 const QUERY = '(prefers-reduced-motion: no-preference)';
 
@@ -38,13 +38,11 @@ export function timeouts() {
  * pass settles it.
  */
 export function useMoving() {
-  return useSyncExternalStore(
-    (notify) => {
-      const query = window.matchMedia(QUERY);
-      query.addEventListener('change', notify);
-      return () => query.removeEventListener('change', notify);
-    },
-    moving,
-    () => true
-  );
+  return !useReducedMotion();
+}
+
+/** A key goes down for 120 ms (`data-down`, which the keycap's style reads) */
+export function pressKey(key: HTMLElement, timers: ReturnType<typeof timeouts>) {
+  key.setAttribute('data-down', '');
+  timers.later(() => key.removeAttribute('data-down'), 120);
 }

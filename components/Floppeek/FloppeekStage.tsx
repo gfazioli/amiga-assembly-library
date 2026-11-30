@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { AmigaWindow } from '@/components/AmigaWindow/AmigaWindow';
 import { WORK_DISK_ROWS } from './floppeek';
-import { moving, timeouts } from './motion';
+import { moving, pressKey, timeouts } from './motion';
 import classes from './Floppeek.module.css';
 
 const ZOOM_BOXES = 6;
@@ -76,13 +76,8 @@ export function FloppeekStage() {
       play(open ? 'opening' : 'closing', open ? 1400 : 500);
     };
 
-    const pressKey = () => {
-      key.setAttribute('data-down', '');
-      timers.later(() => key.removeAttribute('data-down'), 120);
-    };
-
     const onClick = () => {
-      pressKey();
+      pressKey(key, timers);
       setOpen(stage.dataset.state !== 'open');
     };
     key.addEventListener('click', onClick);
@@ -101,7 +96,7 @@ export function FloppeekStage() {
         (entries) => {
           if (entries[0]?.isIntersecting) {
             observer?.disconnect();
-            pressKey();
+            pressKey(key, timers);
             setOpen(true);
           }
         },
