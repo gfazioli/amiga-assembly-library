@@ -13,6 +13,19 @@ export const FLOPPEEK_BANNER_KEY = `floppeek-${FLOPPEEK_VERSION}`;
 /** What `Banner` stores it under (`banner:` + its storage key), read by the requester. */
 export const FLOPPEEK_STORAGE_KEY = `banner:${FLOPPEEK_BANNER_KEY}`;
 
+/**
+ * On `<html>` when this reader has put Floppeek's announcement away: the banner, which now
+ * scrolls Floppeek and the Guru, then shows the Guru alone. Set before the first paint by
+ * `FLOPPEEK_DISMISSED_SCRIPT`, written like `AMIGA_MODE_SCRIPT`, so the Floppeek item never flashes.
+ */
+export const FLOPPEEK_DISMISSED_ATTRIBUTE = 'data-floppeek-dismissed';
+
+export const FLOPPEEK_DISMISSED_SCRIPT = `try{if(localStorage.getItem(${JSON.stringify(
+  FLOPPEEK_STORAGE_KEY
+)})==='true')document.documentElement.setAttribute(${JSON.stringify(
+  FLOPPEEK_DISMISSED_ATTRIBUTE
+)},'')}catch(e){}`;
+
 /** The section's anchor: the requester's "Show me" goes there. */
 export const FLOPPEEK_SECTION_ID = 'floppeek';
 
