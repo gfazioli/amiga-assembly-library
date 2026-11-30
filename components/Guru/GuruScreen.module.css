@@ -1,0 +1,86 @@
+/* The Guru on this site's own screen and in its own font: Topaz is what an Amiga drew its alerts in */
+.screen {
+  --ragm-bg: var(--aal-screen);
+  --ragm-fg: var(--mantine-color-orange-4);
+  --ragm-font-family: var(--aal-font-pixel);
+  --ragm-mono-family: var(--aal-font-pixel);
+  --ragm-font-size: 1rem;
+  --ragm-line-height: 1.5;
+  --ragm-border-width: 6px;
+  --ragm-blink-duration: 1.4s;
+  --ragm-padding: 1.5rem 1.5rem 0.75rem;
+  /* Inline, the component's root is z-index 9999: it would ride over the fixed header on scroll */
+  --ragm-z-index: 0;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* A real error is not recoverable: the classic red */
+.screen[data-kind='error'] {
+  --ragm-fg: #f22;
+}
+
+/* The alert: a black box in the upper portion of the screen, the width of the page */
+.band {
+  position: relative;
+}
+
+/* "Press left mouse button to continue", on the 404: the whole alert is a link to the home page,
+   for the mouse alone. The keyboard and assistive tech have the Home gadget below. */
+.continue {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: pointer;
+}
+
+/* The Guru's own Continue button (error page, keyboard): its focus ring in the alert's colour */
+.band button:focus-visible {
+  outline-color: currentcolor;
+}
+
+.help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  align-items: center;
+  padding: 3rem var(--mantine-spacing-md) 5rem;
+  text-align: center;
+
+  & p {
+    margin: 0;
+    max-width: 34rem;
+  }
+}
+
+.credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* From md up Topaz doubles: 32px puts about 90 columns across a 1440px page, the 80 of the real screen */
+@media (min-width: 62em) {
+  .screen {
+    --ragm-font-size: 2rem;
+    --ragm-line-height: 1.25;
+    --ragm-padding: 2rem 2rem 1.25rem;
+  }
+}
+
+@media (max-width: 35.99em) {
+  .screen {
+    --ragm-padding: 1rem 1rem 0.25rem;
+  }
+
+  .help {
+    padding-block: 2rem 3rem;
+  }
+}

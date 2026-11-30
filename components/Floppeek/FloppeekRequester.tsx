@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { GURU_STORAGE_KEY } from '@/components/Guru/guru';
 import { FLOPPEEK_SECTION_ID, FLOPPEEK_STORAGE_KEY } from './floppeek';
 import { moving, timeouts } from './motion';
 import classes from './Floppeek.module.css';
@@ -30,7 +31,10 @@ export function FloppeekRequester() {
     // The banner's key, as Banner (useLocalStorage) writes it: JSON `true`. Storage may be off
     const dismissed = () => {
       try {
-        return window.localStorage.getItem(FLOPPEEK_STORAGE_KEY) === 'true';
+        return (
+          window.localStorage.getItem(FLOPPEEK_STORAGE_KEY) === 'true' ||
+          window.localStorage.getItem(GURU_STORAGE_KEY) === 'true'
+        );
       } catch {
         return false;
       }

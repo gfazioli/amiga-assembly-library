@@ -2221,6 +2221,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@gfazioli/mantine-marquee@npm:5.0.8":
+  version: 5.0.8
+  resolution: "@gfazioli/mantine-marquee@npm:5.0.8"
+  peerDependencies:
+    "@mantine/core": ">=9.0.0"
+    "@mantine/hooks": ">=9.0.0"
+    react: ^18.x || ^19.x
+    react-dom: ^18.x || ^19.x
+  checksum: 10c0/37474d90c1dcec1c5ba95437afb94596dc5570cda2b8957c959b0ef1e0b7f60503c5611565618a9c05ffaacc710867ee043177bad728c1ed94eb02d0128a370f
+  languageName: node
+  linkType: hard
+
 "@img/colour@npm:^1.1.0":
   version: 1.1.0
   resolution: "@img/colour@npm:1.1.0"
@@ -5503,6 +5515,7 @@ __metadata:
   resolution: "amiga-assembly-library@workspace:."
   dependencies:
     "@babel/core": "npm:^7.29.13"
+    "@gfazioli/mantine-marquee": "npm:5.0.8"
     "@mantine/code-highlight": "npm:9.8.2"
     "@mantine/core": "npm:9.8.2"
     "@mantine/hooks": "npm:9.8.2"
@@ -5539,6 +5552,7 @@ __metadata:
     postcss-preset-mantine: "npm:1.18.0"
     postcss-simple-vars: "npm:^7.0.1"
     react: "npm:19.3.1"
+    react-amiga-guru-meditation: "npm:4.0.2"
     react-dom: "npm:19.3.1"
     rehype-slug: "npm:^6.0.0"
     remark-frontmatter: "npm:^5.0.0"
@@ -12676,6 +12690,16 @@ __metadata:
   version: 1.2.1
   resolution: "range-parser@npm:1.2.1"
   checksum: 10c0/96c032ac2475c8027b7a4e9fe22dc0dfe0f6d90b85e496e0f016fbdb99d6d066de0112e680805075bd989905e2123b3b3d002765149294dce0c1f7f01fcc2ea0
+  languageName: node
+  linkType: hard
+
+"react-amiga-guru-meditation@npm:4.0.2":
+  version: 4.0.2
+  resolution: "react-amiga-guru-meditation@npm:4.0.2"
+  peerDependencies:
+    react: ">=18"
+    react-dom: ">=18"
+  checksum: 10c0/a8aa1e7a98fdba25a730a7ea01b2ea249c1fa7c9e6e3d02267b43e3396161de2b73c5fb767bca83043fda8a0dcf2f051dcd5c15d0667798d3ac5d34061ecce55
   languageName: node
   linkType: hard
 

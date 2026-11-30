@@ -4,7 +4,10 @@
  * pages restyled from outside, through Mantine's static class names and the engine's data
  * attributes, so its copied files stay as the template ships them.
  *
- * Everything that moves here moves `transform` or `opacity`, and nothing loops.
+ * Everything that moves here moves `transform` or `opacity`. Two things loop, on purpose: the
+ * announcement strip's scroller (it pauses under the pointer, gives way to a static line on
+ * keyboard focus, and never starts under reduced motion), and the Guru's blinking border on the
+ * 404 and error pages (stopped by the component under reduced motion).
  */
 
 /* Topaz, the Amiga's system font, in dMG's TrueType recreation: licence and credits in
@@ -161,16 +164,44 @@ summary:focus-visible {
 }
 
 /* The announcement strip reads like a boot line: the screen's black, the pixel font. Three
-   attributes, to outrank the engine's own scheme rule. */
+   attributes, to outrank the engine's own scheme rule. It runs edge to edge for the scroller of
+   announcements; the close gadget is a plate the text slides under, its target 44 × 36px. */
 :root [data-site-banner][role='region'] {
+  padding-inline: 0;
   background: var(--aal-screen);
   color: var(--mantine-color-orange-3);
 
   & .mantine-Text-root {
+    flex: 1;
     font-family: var(--aal-font-pixel);
     font-size: 1rem;
     font-weight: 400;
     line-height: 1;
+  }
+
+  & .mantine-CloseButton-root {
+    right: 0;
+    z-index: 1;
+    width: 2.75rem;
+    height: 100%;
+    border-radius: 0;
+    background: var(--aal-screen);
+
+    &:hover {
+      color: var(--mantine-color-white);
+    }
+  }
+
+  & :is(a, button):focus-visible {
+    outline-color: currentcolor;
+  }
+
+  & button:focus-visible {
+    outline-offset: -2px;
+  }
+
+  & a:hover {
+    color: var(--mantine-color-white);
   }
 }
 

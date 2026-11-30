@@ -37,7 +37,8 @@ export function Banner({ storageKey, children }: BannerProps) {
         }}
       />
       <Box className={classes.banner} role="region" aria-label="Announcement" data-site-banner>
-        <Text size="sm" fw={500} className={classes.text}>
+        {/* A div, not Text's default <p>: a site may put block content here (a scroller is divs) */}
+        <Text size="sm" fw={500} className={classes.text} component="div">
           {children}
         </Text>
         <CloseButton
