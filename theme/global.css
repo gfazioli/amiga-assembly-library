@@ -4,8 +4,11 @@
  * pages restyled from outside, through Mantine's static class names and the engine's data
  * attributes, so its copied files stay as the template ships them.
  *
- * Everything that moves here moves `transform` or `opacity`. One thing loops, on purpose: the
- * Guru's blinking border on the 404 and error pages (stopped by the component under reduced
+ * Everything that moves here moves `transform` or `opacity`. Nothing moves on its own but three
+ * things, on the author's word (2026-11-30): the Guru's blinking border on the 404 and error
+ * pages, the same blink on the home page showcase's Guru (three passes, not a loop; the component
+ * stops it under reduced motion), and the showcase's rotation (9 s a slide, a Pause gadget, held
+ * under a moving pointer, keyboard focus, a hidden tab or off screen, never under reduced
  * motion).
  */
 

@@ -8,7 +8,7 @@ import {
   FLOPPEEK_URL,
   WORK_DISK_ROWS,
 } from './floppeek';
-import { FloppeekSection } from './FloppeekSection';
+import { FloppeekSlide } from './FloppeekSlide';
 
 describe('Floppeek', () => {
   beforeEach(() => window.localStorage.clear());
@@ -21,9 +21,9 @@ describe('Floppeek', () => {
     expect(window.localStorage.getItem(FLOPPEEK_STORAGE_KEY)).toBe('true');
   });
 
-  it('serves the section whole: the window open and every row of the listing', () => {
-    render(<FloppeekSection />);
-    expect(screen.getByRole('heading', { level: 2, name: 'Floppeek' })).toBeInTheDocument();
+  it('serves the slide whole: the window open and every row of the listing', () => {
+    render(<FloppeekSlide />);
+    expect(screen.getByRole('heading', { level: 3, name: 'Floppeek' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Get Floppeek/ })).toHaveAttribute(
       'href',
       FLOPPEEK_URL
