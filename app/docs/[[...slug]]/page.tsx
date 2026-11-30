@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (metadata.description as string | undefined) ?? (frontmatter.description as string | undefined);
 
   // `description` only when the page has one: Next.js turns an explicit `undefined` into `null`,
-  // which would replace the site's description instead of inheriting it.
+  // which replaced the site's description (config.metadata) instead of inheriting it, so a page
+  // without front matter shipped none at all.
   return {
     ...metadata,
     title: (metadata.title as string | undefined) ?? page.title,
