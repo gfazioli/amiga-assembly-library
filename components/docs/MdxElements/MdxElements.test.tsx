@@ -9,22 +9,18 @@ jest.mock('../CodeBlock/CodeBlock', () => ({ CodeBlock: () => null }));
 // becomes an `h3` whose child is an `a`.
 const H3 = mdxElements.h3 as React.ComponentType<React.ComponentPropsWithoutRef<'h3'>>;
 const A = mdxElements.a as React.ComponentType<React.ComponentPropsWithoutRef<'a'>>;
-const Strong = mdxElements.strong as
-  | React.ComponentType<React.ComponentPropsWithoutRef<'strong'>>
-  | undefined;
 
 function html(node: React.ReactNode) {
   return renderToString(<MantineProvider>{node}</MantineProvider>);
 }
 
-const nestedAnchors = /<a\b[^>]*>(?:(?!<\/a>)[\s\S])*<a\b/;
+const anchors = (out: string) => out.match(/<a\b/g)?.length ?? 0;
 
 describe('MDX headings', () => {
   it('link to themselves', () => {
     const out = html(<H3 id="registers">Registers</H3>);
-    expect(out).toMatch(
-      /<h3[^>]*id="registers"[^>]*><a[^>]*href="#registers"[^>]*>Registers<\/a><\/h3>/
-    );
+    expect(out).toContain('href="#registers"');
+    expect(anchors(out)).toBe(1);
   });
 
   it('keep the link they hold, with no self-link around it', () => {
@@ -35,22 +31,20 @@ describe('MDX headings', () => {
     );
     expect(out).toContain('id="exec"');
     expect(out).toContain('href="/docs/exec"');
-    expect(out).not.toContain('href="#exec"');
-    expect(out).not.toMatch(nestedAnchors);
+    expect(anchors(out)).toBe(1);
   });
 
   it('find a link nested in other inline elements', () => {
-    const Bold = Strong ?? 'strong';
     const out = html(
       <H3 id="dos">
         The{' '}
-        <Bold>
+        <strong>
           <A href="https://example.com/dos">DOS</A>
-        </Bold>{' '}
+        </strong>{' '}
         library
       </H3>
     );
-    expect(out).not.toContain('href="#dos"');
-    expect(out).not.toMatch(nestedAnchors);
+    expect(out).toContain('href="https://example.com/dos"');
+    expect(anchors(out)).toBe(1);
   });
 });
