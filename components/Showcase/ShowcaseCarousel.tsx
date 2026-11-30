@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Container, VisuallyHidden } from '@mantine/core';
-import { moving, timeouts, useMoving } from '@/components/Floppeek/motion';
+import { moving, useMoving } from '@/components/Floppeek/motion';
 import { SlideContext } from './slide-context';
 import floppeek from '@/components/Floppeek/Floppeek.module.css';
 import classes from './Showcase.module.css';
@@ -69,8 +69,8 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(true);
-  const [settling, setSettling] = useState(false);
-  const [instant, setInstant] = useState(false);
+  // The change in progress (400 ms), if any: nothing counts and the new slide is not settled
+  const [change, setChange] = useState<'fade' | 'instant' | null>(null);
   const [status, setStatus] = useState('');
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -79,8 +79,6 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
   const pickRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const rotationRef = useRef<HTMLButtonElement>(null);
   const indexRef = useRef(0);
-  const timers = useRef<ReturnType<typeof timeouts>>(null);
-  timers.current ??= timeouts();
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   /** What holds the timer for the moment; the frame is off screen until the observer says not */
   const holds = useRef(new Set(['offscreen']));
@@ -115,17 +113,15 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
       }
       indexRef.current = next;
       setIndex(next);
-      setInstant(!fade);
+      setChange(fade ? 'fade' : 'instant');
       setStatus(
         cause === 'reader' ? `Slide ${next + 1} of ${slides.length}: ${slides[next].name}` : ''
       );
-      setSettling(true);
       hold('transition', true);
-      timers.current?.cancel(settleTimer.current);
-      settleTimer.current = timers.current?.later(
+      clearTimeout(settleTimer.current);
+      settleTimer.current = setTimeout(
         () => {
-          setSettling(false);
-          setInstant(false);
+          setChange(null);
           hold('transition', false);
         },
         fade ? FADE : 0
@@ -162,51 +158,63 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
     if (!frame) {
       return undefined;
     }
-    const cleanups: (() => void)[] = [];
-    const listen = <K extends keyof DocumentEventMap>(
-      type: K,
-      fn: (event: DocumentEventMap[K]) => void,
-      target: Document | HTMLElement = document
-    ) => {
-      target.addEventListener(type, fn as EventListener, { passive: true });
-      cleanups.push(() => target.removeEventListener(type, fn as EventListener));
-    };
+    const abort = new AbortController();
+    const { signal } = abort;
 
     // A pointer that MOVES over the frame. A page scrolled under a parked pointer is not one:
     // browsers send a synthetic move, at the same screen position, after a scroll
     let lastX: number | null = null;
     let lastY: number | null = null;
-    listen('pointermove', (event) => {
-      if (event.pointerType === 'touch') {
-        return;
-      }
-      const moved = lastX !== null && (event.screenX !== lastX || event.screenY !== lastY);
-      lastX = event.screenX;
-      lastY = event.screenY;
-      if (moved) {
-        hold('pointer', event.target instanceof Node && frame.contains(event.target));
-      }
-    });
-    frame.addEventListener('pointerleave', (event) => {
-      if (event.pointerType !== 'touch') {
-        hold('pointer', false);
-      }
-    });
-    // A finger down in it, until it lifts or the browser takes the gesture for a scroll
-    frame.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'touch') {
-        hold('touch', true);
-      }
-    });
-    for (const type of ['pointerup', 'pointercancel'] as const) {
-      listen(type, (event) => {
+    document.addEventListener(
+      'pointermove',
+      (event) => {
         if (event.pointerType === 'touch') {
-          hold('touch', false);
+          return;
         }
-      });
+        const moved = lastX !== null && (event.screenX !== lastX || event.screenY !== lastY);
+        lastX = event.screenX;
+        lastY = event.screenY;
+        if (moved) {
+          hold('pointer', event.target instanceof Node && frame.contains(event.target));
+        }
+      },
+      { passive: true, signal }
+    );
+    frame.addEventListener(
+      'pointerleave',
+      (event) => {
+        if (event.pointerType !== 'touch') {
+          hold('pointer', false);
+        }
+      },
+      { signal }
+    );
+    // A finger down in it, until it lifts or the browser takes the gesture for a scroll
+    frame.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'touch') {
+          hold('touch', true);
+        }
+      },
+      { signal }
+    );
+    for (const type of ['pointerup', 'pointercancel'] as const) {
+      document.addEventListener(
+        type,
+        (event) => {
+          if (event.pointerType === 'touch') {
+            hold('touch', false);
+          }
+        },
+        { passive: true, signal }
+      );
     }
 
-    listen('visibilitychange', () => hold('hidden', document.hidden));
+    document.addEventListener('visibilitychange', () => hold('hidden', document.hidden), {
+      passive: true,
+      signal,
+    });
     hold('hidden', document.hidden);
 
     // At least half of it on screen (half of the viewport, when it is taller than that)
@@ -233,16 +241,27 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
       }
     };
     fromHash();
-    window.addEventListener('hashchange', fromHash);
+    window.addEventListener('hashchange', fromHash, { signal });
 
-    const all = timers.current;
     return () => {
-      cleanups.forEach((fn) => fn());
+      abort.abort();
       observer?.disconnect();
-      window.removeEventListener('hashchange', fromHash);
-      all?.clear();
     };
   }, [hold, show, slides]);
+
+  // The change's own timer goes with the section
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+
+  const dwell = { '--dwell': `${DWELL}ms` } as React.CSSProperties;
+  // One value per slide, so a hold flipping does not re-render the slides' consumers
+  const slideStates = useMemo(
+    () =>
+      slides.map((_, k) => ({
+        active: k === index,
+        settled: k === index && change === null,
+      })),
+    [slides, index, change]
+  );
 
   // Keyboard focus in the frame holds, except on Pause/Play itself: Play from the keyboard
   // would start nothing until the reader tabbed away
@@ -263,7 +282,8 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
       className={floppeek.section}
       aria-roledescription="carousel"
       aria-labelledby="showcase-title"
-      data-instant={instant ? '' : undefined}
+      data-instant={change === 'instant' ? '' : undefined}
+      style={dwell}
     >
       <Container
         ref={frameRef}
@@ -366,11 +386,7 @@ export function ShowcaseCarousel({ slides }: { slides: ShowcaseSlide[] }) {
               data-showcase-slide
               data-active={k === index ? '' : undefined}
             >
-              <SlideContext.Provider
-                value={{ active: k === index, settled: k === index && !settling }}
-              >
-                {slide.content}
-              </SlideContext.Provider>
+              <SlideContext.Provider value={slideStates[k]}>{slide.content}</SlideContext.Provider>
             </div>
           ))}
         </div>

@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { AmigaErrorBoundary } from 'react-amiga-guru-meditation';
 import 'react-amiga-guru-meditation/styles.css';
 import { AmigaWindow } from '@/components/AmigaWindow/AmigaWindow';
-import { moving, timeouts, useMoving } from '@/components/Floppeek/motion';
+import { moving, pressKey, timeouts, useMoving } from '@/components/Floppeek/motion';
 import { useSlide } from '@/components/Showcase/slide-context';
-import { GURU_DEMO } from './guru';
+import { GURU_DEMO, GURU_SLIDE_ID } from './guru';
 import shared from '@/components/Floppeek/Floppeek.module.css';
 import classes from './GuruStage.module.css';
 
@@ -15,7 +15,7 @@ import classes from './GuruStage.module.css';
  * app      <Dashboard /> rendering
  * thrown   <Dashboard /> threw while rendering and the boundary caught it: a reader's press only
  */
-export type Mode = 'preview' | 'app' | 'thrown';
+type Mode = 'preview' | 'app' | 'thrown';
 
 const DEMO_ERROR = new Error(GURU_DEMO);
 const PREVIEW_ID = 'guru-screen';
@@ -89,40 +89,39 @@ export function GuruStage() {
   timers.current ??= timeouts();
   // The first showing has played (or can never play): the stage is its finished picture
   const played = useRef(false);
-  const modeRef = useRef(mode);
-  modeRef.current = mode;
   const activeRef = useRef(slide.active);
   activeRef.current = slide.active;
 
-  const pressKey = () => {
-    const key = keyRef.current;
-    key?.setAttribute('data-down', '');
-    timers.current?.later(() => key?.removeAttribute('data-down'), 120);
+  const press = () => {
+    if (keyRef.current && timers.current) {
+      pressKey(keyRef.current, timers.current);
+    }
   };
 
   // Armed: with motion, a slide that is not shown yet waits as Dashboard, unseen. A slide
   // shown by a #guru link keeps its finished picture
   useEffect(() => {
     const all = timers.current;
+    const observable = 'IntersectionObserver' in window;
     if (
       moving() &&
-      'IntersectionObserver' in window &&
+      observable &&
       !activeRef.current &&
-      window.location.hash !== '#guru'
+      window.location.hash !== `#${GURU_SLIDE_ID}`
     ) {
       setMode('app');
     } else {
       played.current = true;
     }
     let observer: IntersectionObserver | undefined;
-    if (stageRef.current && 'IntersectionObserver' in window) {
+    if (observable) {
       observer = new IntersectionObserver(
         (entries) => setInView(Boolean(entries[0]?.isIntersecting)),
         {
           threshold: 0.35,
         }
       );
-      observer.observe(stageRef.current);
+      observer.observe(stageRef.current as HTMLElement);
     }
     return () => {
       observer?.disconnect();
@@ -138,7 +137,7 @@ export function GuruStage() {
     const timer = timers.current?.later(() => {
       if (!played.current) {
         played.current = true;
-        pressKey();
+        press();
         setMode('preview');
       }
     }, 900);
@@ -158,9 +157,8 @@ export function GuruStage() {
     if (slide.active || !played.current) {
       return;
     }
-    if (modeRef.current === 'thrown') {
-      boundary.current?.resetErrorBoundary();
-    }
+    // A no-op when nothing is caught
+    boundary.current?.resetErrorBoundary();
     setMode('preview');
   }, [slide.active]);
 
@@ -174,7 +172,7 @@ export function GuruStage() {
 
   const onKey = () => {
     played.current = true;
-    pressKey();
+    press();
     if (mode === 'app') {
       setMode('thrown');
       return;

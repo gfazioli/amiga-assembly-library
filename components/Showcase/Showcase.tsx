@@ -1,11 +1,13 @@
 import { FloppeekSlide } from '@/components/Floppeek/FloppeekSlide';
+import { FLOPPEEK_SECTION_ID } from '@/components/Floppeek/floppeek';
+import { GURU_SLIDE_ID } from '@/components/Guru/guru';
 import { GuruSlide } from '@/components/Guru/GuruSlide';
 import { ShowcaseCarousel, type ShowcaseSlide } from './ShowcaseCarousel';
 
 /** Both slides are served: slide 1 shown, slide 2 beside it in the same grid cell, hidden by CSS */
 const SLIDES: ShowcaseSlide[] = [
-  { id: 'floppeek', name: 'Floppeek', short: 'Floppeek', content: <FloppeekSlide /> },
-  { id: 'guru', name: 'Guru Meditation', short: 'Guru', content: <GuruSlide /> },
+  { id: FLOPPEEK_SECTION_ID, name: 'Floppeek', short: 'Floppeek', content: <FloppeekSlide /> },
+  { id: GURU_SLIDE_ID, name: 'Guru Meditation', short: 'Guru', content: <GuruSlide /> },
 ];
 
 /**
