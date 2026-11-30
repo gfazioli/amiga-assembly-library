@@ -71,23 +71,23 @@ function Rethrow({ error }: { error: Error }): never {
 }
 
 /**
- * The error page: Next hands over `error` and `reset`, and the Guru catches the error again, for
+ * The error page: Next hands over `error` and `retry`, and the Guru catches the error again, for
  * real, in the classic red, so what 4.0.2 shipped works here: a click on the alert or its
- * Continue button (keyboard) continues, and so does Try again. Each one calls `reset()`.
+ * Continue button (keyboard) continues, and so does Try again. Each one calls Next's `retry()`.
  */
 export function GuruError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <div className={classes.screen} data-kind="error">
       <div className={classes.band}>
         <AmigaErrorBoundary
           showDetails={false}
-          onReset={reset}
+          onReset={retry}
           formatGuru={(caught) => {
             const digest = (caught as Error & { digest?: string }).digest;
             return digest ? `#${digest}` : caught.message;
@@ -104,7 +104,7 @@ export function GuruError({
           This page hit an error while rendering. Try again, or start from the home page.
         </Text>
         <Group justify="center" gap="sm">
-          <Button onClick={reset}>Try again</Button>
+          <Button onClick={retry}>Try again</Button>
           <Button component={Link} href="/" variant="default">
             Home
           </Button>

@@ -17,14 +17,16 @@ describe('AnnouncementTicker', () => {
       screen.getByRole('link', { name: /^react-amiga-guru-meditation, the Amiga Guru/ })
     ).toHaveAttribute('href', GURU_URL);
     expect(screen.getAllByRole('link')).toHaveLength(2);
-    const scroller = document.querySelector('[aria-hidden="true"]');
-    expect(scroller).not.toBeNull();
-    scroller?.querySelectorAll('a').forEach((a) => expect(a).toHaveAttribute('tabindex', '-1'));
+    const scroller = document.querySelector('.mantine-Marquee-root');
+    expect(scroller).toHaveAttribute('aria-hidden', 'true');
+    const copies = scroller?.querySelectorAll('a') ?? [];
+    expect(copies.length).toBeGreaterThan(0);
+    copies.forEach((a) => expect(a).toHaveAttribute('tabindex', '-1'));
   });
 
   it('drops the scroller for a reader who already closed Floppeek', () => {
     window.localStorage.setItem(FLOPPEEK_STORAGE_KEY, 'true');
     render(<AnnouncementTicker />);
-    expect(document.querySelector('[aria-hidden="true"] a')).toBeNull();
+    expect(document.querySelector('.mantine-Marquee-root')).toBeNull();
   });
 });

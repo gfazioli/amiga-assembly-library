@@ -20,13 +20,13 @@ describe('GuruScreen', () => {
     );
   });
 
-  it('catches the error again on the error page, and a click on the alert calls reset', async () => {
+  it('catches the error again on the error page, and a click on the alert calls retry', async () => {
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    const reset = jest.fn();
-    render(<GuruError error={new Error('kaboom')} reset={reset} />);
+    const retry = jest.fn();
+    render(<GuruError error={new Error('kaboom')} retry={retry} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Guru Meditation: kaboom');
     await userEvent.click(screen.getByRole('alert'));
-    expect(reset).toHaveBeenCalled();
+    expect(retry).toHaveBeenCalled();
     spy.mockRestore();
   });
 });
