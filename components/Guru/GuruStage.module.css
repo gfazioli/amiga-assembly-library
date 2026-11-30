@@ -1,0 +1,120 @@
+/* The Guru's stage on the home page's showcase: the desk is Floppeek's (Floppeek.module.css),
+   this file holds the window's screen, Dashboard's panel and the alert's look. */
+
+/* The window's screen, flush: the alert runs edge to edge at its top, as on the machine, with
+   the black screen under it. As tall as Floppeek's listing from md up (19 rows of 20px + 32px),
+   so the two windows are the same box. The --ragm-* set is the site's error page's
+   (GuruScreen.module.css), in the classic red. */
+.guruScreen {
+  --ragm-bg: var(--aal-screen);
+  --ragm-fg: #f22;
+  --ragm-font-family: var(--aal-font-pixel);
+  --ragm-mono-family: var(--aal-font-pixel);
+  --ragm-font-size: 1rem;
+  --ragm-line-height: 1.5;
+  --ragm-border-width: 6px;
+  --ragm-blink-duration: 1.4s;
+  --ragm-padding: 1rem 1rem 0.25rem;
+  /* Inline, the component's root is z-index 9999: it would ride over the sticky bar and header */
+  --ragm-z-index: 0;
+
+  display: flex;
+  flex-direction: column;
+  /* 13 rows: Dashboard's panel fits, and so does the alert with its line at 320px */
+  min-height: 260px;
+  /* cancels AmigaWindow's screen padding */
+  margin: -16px;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    --ragm-font-size: 2rem;
+    --ragm-line-height: 1.25;
+    --ragm-padding: 1.5rem 1rem 0.75rem;
+
+    min-height: 412px;
+  }
+
+  &[data-state='guru'] {
+    cursor: pointer;
+  }
+
+  /* Three passes of the library's own blink (4.2 s), then a steady border: under 5 s it needs
+     no pause control. The count is the one thing set from outside the component. */
+  & :global([role='alert']) {
+    animation-iteration-count: 3;
+  }
+
+  /* The Guru's own Continue button (keyboard): its focus ring in the alert's colour */
+  & button:focus-visible {
+    outline-color: currentcolor;
+  }
+}
+
+.note {
+  margin: auto 0 0;
+  padding: 16px;
+  color: var(--mantine-color-dark-2);
+  font-family: var(--aal-font-pixel);
+  font-size: 1rem;
+  line-height: 1.25;
+
+  .guruScreen[data-state='app'] & {
+    display: none;
+  }
+}
+
+/* What <Dashboard /> draws while it works: a status panel, still */
+.dash {
+  padding: 16px;
+  color: var(--aal-screen-text);
+  font-family: var(--aal-font-pixel);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.dashTop {
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--mantine-color-dark-4);
+}
+
+.ok {
+  color: var(--mantine-color-orange-4);
+}
+
+.dashRow {
+  display: grid;
+  grid-template-columns: 9ch minmax(24px, 1fr) auto;
+  gap: 0 16px;
+  align-items: center;
+  min-height: 20px;
+}
+
+.k {
+  color: var(--mantine-color-dark-2);
+}
+
+.t {
+  grid-column: 2 / -1;
+}
+
+.bar {
+  position: relative;
+  height: 12px;
+  background-color: var(--mantine-color-dark-5);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--v) * 100%);
+    background-color: var(--mantine-color-orange-4);
+  }
+}
+
+.dashNote {
+  margin: 20px 0 0;
+  color: var(--mantine-color-dark-2);
+}

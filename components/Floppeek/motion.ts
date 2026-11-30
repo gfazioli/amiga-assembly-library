@@ -1,6 +1,10 @@
+import { useSyncExternalStore } from 'react';
+
+const QUERY = '(prefers-reduced-motion: no-preference)';
+
 /** The reader allows motion: animations run, a stage below the fold waits to open in view. */
 export function moving() {
-  return window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  return window.matchMedia(QUERY).matches;
 }
 
 /** Timeouts an effect can clear all at once when it is torn down. */
@@ -26,4 +30,21 @@ export function timeouts() {
       pending.clear();
     },
   };
+}
+
+/**
+ * `moving()` as a hook, following the media query as it changes. The served HTML and the
+ * hydration pass assume motion (the finished pictures are the same either way); the first effect
+ * pass settles it.
+ */
+export function useMoving() {
+  return useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia(QUERY);
+      query.addEventListener('change', notify);
+      return () => query.removeEventListener('change', notify);
+    },
+    moving,
+    () => true
+  );
 }

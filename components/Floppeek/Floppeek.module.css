@@ -1,7 +1,12 @@
-/* Floppeek on the home page: the section at its foot and the requester that points to it.
-   Workbench blue (#0055aa) is the one new colour, Floppeek's own ground; everything on the
-   page's ground uses the site's tokens. Motion is Workbench's zoom boxes, in hard steps: only
-   opacity and transform, nothing loops, and nothing at all with reduced motion. */
+/* Floppeek on the home page: its slide in the section at the page's foot (Showcase, which shares
+   this file's section, slide layout and stage styles with the Guru's slide) and the requester
+   that points to it. Workbench blue (#0055aa) is the one new colour, Floppeek's own ground;
+   everything on the page's ground uses the site's tokens. Motion is Workbench's zoom boxes, in
+   hard steps: only opacity and transform, and nothing at all with reduced motion. Nothing moves
+   on its own but three things, on the author's word (2026-11-30): the Guru's blinking border on
+   the 404 and error pages, the same blink on the showcase's Guru (three passes, not a loop), and
+   the showcase's rotation (9 s a slide, a Pause gadget, held under a moving pointer, keyboard
+   focus, a hidden tab or off screen, never under reduced motion). */
 
 /* ---- The section ---- */
 
@@ -11,7 +16,6 @@
   border-top: 2px solid transparent;
   border-image: var(--aal-copper) 1;
   background-color: var(--mantine-color-gray-1);
-  scroll-margin-top: var(--app-shell-header-height, 60px);
 
   @mixin dark {
     background-color: var(--mantine-color-dark-8);
@@ -22,8 +26,8 @@
   }
 }
 
-/* Source order is head, more, stage (the desktop's reading order); on a phone the stage comes
-   up between the two, so the disk is on screen before the small print. */
+/* A slide's layout. Source order is head, more, stage (the desktop's reading order); on a phone
+   the stage comes up between the two, so the disk is on screen before the small print. */
 .columns {
   display: grid;
   grid-template-areas: 'head' 'stage' 'more';
@@ -97,6 +101,18 @@
   color: var(--mantine-color-dimmed);
   font-size: rem(18px);
   line-height: 1.6;
+}
+
+/* Inline code keeps the monospace stack, as everywhere on the site */
+.intro code,
+.fact dd code,
+.stage figcaption code {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.9em;
+}
+
+.intro code {
+  color: var(--mantine-color-text);
 }
 
 .facts {

@@ -1,6 +1,6 @@
 /**
  * Floppeek, the author's Quick Look app for Amiga disk images, announced on this site: the
- * section at the foot of the home page, the requester that points to it, and the banner on the
+ * slide of the showcase at the foot of the home page, the requester that points to it, and the banner on the
  * docs pages. A new announcement is a new version here: the storage key follows, so the
  * readers who dismissed the last one see the next.
  */
@@ -13,7 +13,7 @@ export const FLOPPEEK_BANNER_KEY = `floppeek-${FLOPPEEK_VERSION}`;
 /** What `Banner` stores it under (`banner:` + its storage key), read by the requester. */
 export const FLOPPEEK_STORAGE_KEY = `banner:${FLOPPEEK_BANNER_KEY}`;
 
-/** The section's anchor: the requester's "Show me" goes there. */
+/** The anchor of Floppeek's slide, the home page showcase's first: the requester's "Show me" goes there. */
 export const FLOPPEEK_SECTION_ID = 'floppeek';
 
 export interface ListingRow {

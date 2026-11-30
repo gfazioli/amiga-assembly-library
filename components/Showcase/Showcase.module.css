@@ -1,0 +1,269 @@
+/* The home page's last section as a two-slide showcase: the bar (the section's name, the
+   controls) and the slides in one grid cell. The slides' own layout, the stages and the section's
+   ground are Floppeek.module.css's. Motion is opacity and transform only, and stills with reduced
+   motion; the rotation is the second thing on the site that moves by itself (AGENTS.md, Motion). */
+
+/* ---- The bar ---- */
+
+/* A block on phones, so the controls can stick under the header for the whole height of a slide:
+   a sticky grid item is confined to its own grid area. */
+.frame {
+  display: block;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: grid;
+    grid-template-areas: 'label controls' 'slides slides';
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.label {
+  margin: 0 0 12px;
+  color: var(--mantine-color-dimmed);
+  font-family: var(--aal-font-pixel);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: flex;
+    grid-area: label;
+    align-items: center;
+    margin: 0;
+    border-bottom: 1px solid var(--aal-rule);
+  }
+}
+
+.controls {
+  position: sticky;
+  top: var(--app-shell-header-height, 60px);
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 52px;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--aal-rule);
+  background-color: var(--mantine-color-gray-1);
+
+  @mixin dark {
+    background-color: var(--mantine-color-dark-8);
+  }
+
+  @media (min-width: $mantine-breakpoint-md) {
+    position: static;
+    grid-area: controls;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: none;
+
+    @mixin dark {
+      background: none;
+    }
+  }
+}
+
+/* The one new control: a Workbench gadget on the page's ground, as the requester's are on the
+   blue. A bevel lit from the upper left, reversed while pressed. */
+.gadget {
+  --g-face: var(--mantine-color-gray-0);
+  --g-hi: #fff;
+  --g-lo: var(--mantine-color-gray-6);
+  --g-hover: var(--mantine-color-gray-2);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid;
+  border-color: var(--g-hi) var(--g-lo) var(--g-lo) var(--g-hi);
+  background-color: var(--g-face);
+  color: var(--mantine-color-text);
+  cursor: pointer;
+
+  @mixin dark {
+    --g-face: var(--mantine-color-dark-6);
+    --g-hi: var(--mantine-color-dark-3);
+    --g-lo: #000;
+    --g-hover: var(--mantine-color-dark-5);
+  }
+
+  /* a 44px target */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+  }
+
+  & svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: currentcolor;
+  }
+
+  &:hover {
+    background-color: var(--g-hover);
+  }
+
+  &:active {
+    border-color: var(--g-lo) var(--g-hi) var(--g-hi) var(--g-lo);
+
+    & svg {
+      transform: translate(1px, 1px);
+    }
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (min-width: $mantine-breakpoint-md) {
+    width: 32px;
+    height: 32px;
+
+    &::before {
+      inset: -8px -4px;
+    }
+  }
+}
+
+.picker {
+  display: flex;
+  gap: 4px;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+  }
+}
+
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--mantine-color-dimmed);
+  font-family: var(--aal-font-pixel);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-current='true'] {
+    color: var(--mantine-color-text);
+  }
+
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+
+  /* The underline is the timer: full means staying here, growing means counting down to the
+     next slide */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 3px;
+    background-color: var(--aal-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  &[aria-current='true']::after {
+    transform: none;
+  }
+
+  @media (min-width: $mantine-breakpoint-md) {
+    padding: 0 12px;
+  }
+}
+
+.wide {
+  display: none;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: inline;
+  }
+}
+
+.narrow {
+  @media (min-width: $mantine-breakpoint-md) {
+    display: none;
+  }
+}
+
+/* ---- The slides: both in one grid cell, so the cell is as tall as the taller one ---- */
+
+.slides {
+  display: grid;
+  margin-top: 24px;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    grid-area: slides;
+    margin-top: 28px;
+  }
+}
+
+.slide {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  scroll-margin-top: calc(var(--app-shell-header-height, 60px) + rem(88px));
+
+  /* leaving: a palette fade in four hard steps, then out of the way */
+  transition:
+    opacity 160ms steps(4, end),
+    visibility 0s linear 160ms;
+
+  &[data-active] {
+    opacity: 1;
+    visibility: visible;
+
+    /* arriving: after the other has gone, four steps up */
+    transition:
+      opacity 240ms steps(4, end) 160ms,
+      visibility 0s linear 160ms;
+  }
+
+  [data-instant] & {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* ---- Motion, when the reader allows it ---- */
+
+@keyframes sc-count {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The timer, drawn: eighteen hard steps, one every half second at 9 s */
+  [data-counting] .pick[aria-current='true']::after {
+    animation: sc-count 9s steps(18, end) both;
+  }
+}
