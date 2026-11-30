@@ -1,4 +1,5 @@
 import type { MDXComponents } from 'mdx/types';
+import { Children, isValidElement, type ReactNode } from 'react';
 import NextImage, { type StaticImageData } from 'next/image';
 import {
   Anchor,
@@ -25,12 +26,25 @@ import classes from './MdxElements.module.css';
 
 type HeadingOrder = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** A heading whose text links to itself, as on mantine.dev. Its `id` comes from `rehype-slug`. */
+/** Whether `node` holds a link: anything with an `href`, at any depth (`### **[Exec](/x)**`). */
+function containsLink(node: ReactNode): boolean {
+  return Children.toArray(node).some(
+    (child) =>
+      isValidElement<{ href?: unknown; children?: ReactNode }>(child) &&
+      (child.props.href !== undefined || containsLink(child.props.children))
+  );
+}
+
+/**
+ * A heading whose text links to itself, as on mantine.dev. Its `id` comes from `rehype-slug`. A
+ * heading that is a link already (`### [Exec](/docs/exec)`) keeps it and gets no self-link: an
+ * `<a>` inside an `<a>` is invalid HTML, the parser splits it and hydration fails (#17).
+ */
 function heading(order: HeadingOrder) {
   return function MdxTitle({ id, children }: React.ComponentPropsWithoutRef<'h1'>) {
     return (
       <Title order={order} id={id} className={classes.title} data-order={order}>
-        {id ? (
+        {id && !containsLink(children) ? (
           <a href={`#${id}`} className={classes.titleLink}>
             {children}
           </a>
