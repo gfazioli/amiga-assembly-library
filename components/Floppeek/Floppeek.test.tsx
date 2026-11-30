@@ -1,5 +1,4 @@
 import userEvent from '@testing-library/user-event';
-import { GURU_BANNER_KEY, GURU_STORAGE_KEY } from '@/components/Guru/guru';
 import { Banner } from '@/components/shell/Banner/Banner';
 import { render, screen } from '@/test-utils';
 import {
@@ -14,17 +13,12 @@ import { FloppeekSection } from './FloppeekSection';
 describe('Floppeek', () => {
   beforeEach(() => window.localStorage.clear());
 
-  // The requester reads the banner's key itself: if the engine's Banner ever stores it under
-  // another name, closing the banner stops silencing the requester
+  // The requester reads and writes the banner's key itself: if the engine's Banner ever
+  // stores it under another name, the two stop silencing each other
   it('writes, on closing the banner, the key the requester reads', async () => {
-    render(<Banner storageKey={GURU_BANNER_KEY}>New: Floppeek</Banner>);
+    render(<Banner storageKey={FLOPPEEK_BANNER_KEY}>New: Floppeek</Banner>);
     await userEvent.click(screen.getByRole('button', { name: 'Dismiss the announcement' }));
-    expect(window.localStorage.getItem(GURU_STORAGE_KEY)).toBe('true');
-  });
-
-  it("keeps Floppeek's own key apart, so a reader who closed it still sees the next announcement", () => {
-    expect(FLOPPEEK_STORAGE_KEY).toBe(`banner:${FLOPPEEK_BANNER_KEY}`);
-    expect(GURU_STORAGE_KEY).not.toBe(FLOPPEEK_STORAGE_KEY);
+    expect(window.localStorage.getItem(FLOPPEEK_STORAGE_KEY)).toBe('true');
   });
 
   it('serves the section whole: the window open and every row of the listing', () => {
